@@ -1,5 +1,7 @@
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
+const size_range = document.getElementById('sizeRange');
+let current_size = Number(size_range.value);
 
 let currentColor = '#000000';
 let currentShape = 'free';
@@ -18,6 +20,10 @@ const GRID_COLOR = '#e5e5e5';
 const undoStack = [];
 const redoStack = [];
 const MAX_HISTORY = 100;
+
+size_range.addEventListener('input', (e) => {
+    current_size = Number(e.target.value);
+})
 
 function cloneStrokes(arr) {
     if (typeof structuredClone === 'function') return structuredClone(arr);
@@ -71,19 +77,21 @@ function redraw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     ctx.setTransform(
         dpr * view.scale, 0,
         0, dpr * view.scale,
         dpr * view.offsetX, dpr * view.offsetY
     );
 
-    drawGrid(rect);
     for (const s of strokes) drawStroke(s);
     if (currentStroke) drawStroke(currentStroke);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    drawGrid(rect);
+    ctx.restore();
 }
+
 
 function drawGrid(rect) {
     const left   = (-view.offsetX) / view.scale;
@@ -109,19 +117,34 @@ function drawGrid(rect) {
     ctx.stroke();
 }
 
+
 function drawStroke(s) {
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = 2 / view.scale;
+    ctx.save();
+
+    if (s.type === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = s.color;
+    }
+
+    ctx.lineWidth = (s.size || 2) / view.scale;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (s.type === 'free') {
+    if (ctx.lineWidth === 0) {
+        ctx.lineWidth = 1;
+    }
+
+    if (s.type === 'free' || s.type === 'eraser') {
         if (s.points.length === 1) {
             const p = s.points[0];
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 1 / view.scale, 0, Math.PI * 2);
-            ctx.fillStyle = s.color;
+            ctx.arc(p.x, p.y, ((s.size || 2) / 2) / view.scale, 0, Math.PI * 2);
+            ctx.fillStyle = s.type === 'eraser' ? 'rgba(0,0,0,1)' : s.color;
             ctx.fill();
+            ctx.restore();
             return;
         }
         ctx.beginPath();
@@ -130,6 +153,7 @@ function drawStroke(s) {
             ctx.lineTo(s.points[i].x, s.points[i].y);
         }
         ctx.stroke();
+        ctx.restore();
         return;
     }
 
@@ -193,7 +217,10 @@ function drawStroke(s) {
         ctx.closePath();
         ctx.stroke();
     }
+
+    ctx.restore();
 }
+
 
 function screenToWorld(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -209,38 +236,38 @@ function dist(a, b) {
     return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function strokeHitsPoint(s, p, r) {
-    if (s.type === 'free') {
-        return s.points.some(pt => dist(pt, p) <= r);
-    }
-    if (s.type === 'line') {
-        const { x1, y1, x2, y2 } = s;
-        const dx = x2 - x1, dy = y2 - y1;
-        const lenSq = dx * dx + dy * dy;
-        if (lenSq === 0) return dist({ x: x1, y: y1 }, p) <= r;
-        let t = ((p.x - x1) * dx + (p.y - y1) * dy) / lenSq;
-        t = Math.max(0, Math.min(1, t));
-        return dist({ x: x1 + t * dx, y: y1 + t * dy }, p) <= r;
-    }
-    const minX = Math.min(s.x1, s.x2) - r;
-    const maxX = Math.max(s.x1, s.x2) + r;
-    const minY = Math.min(s.y1, s.y2) - r;
-    const maxY = Math.max(s.y1, s.y2) + r;
-    return p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY;
-}
+// function strokeHitsPoint(s, p, r) {
+//     if (s.type === 'free') {
+//         return s.points.some(pt => dist(pt, p) <= r);
+//     }
+//     if (s.type === 'line') {
+//         const { x1, y1, x2, y2 } = s;
+//         const dx = x2 - x1, dy = y2 - y1;
+//         const lenSq = dx * dx + dy * dy;
+//         if (lenSq === 0) return dist({ x: x1, y: y1 }, p) <= r;
+//         let t = ((p.x - x1) * dx + (p.y - y1) * dy) / lenSq;
+//         t = Math.max(0, Math.min(1, t));
+//         return dist({ x: x1 + t * dx, y: y1 + t * dy }, p) <= r;
+//     }
+//     const minX = Math.min(s.x1, s.x2) - r;
+//     const maxX = Math.max(s.x1, s.x2) + r;
+//     const minY = Math.min(s.y1, s.y2) - r;
+//     const maxY = Math.max(s.y1, s.y2) + r;
+//     return p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY;
+// }
 
-function eraseAt(worldPos) {
-    const R = 12 / view.scale;
-    let changed = false;
-    for (let i = strokes.length - 1; i >= 0; i--) {
-        if (strokeHitsPoint(strokes[i], worldPos, R)) {
-            if (!changed) pushHistory();
-            strokes.splice(i, 1);
-            changed = true;
-        }
-    }
-    if (changed) redraw();
-}
+// function eraseAt(worldPos) {
+//     const R = current_size / view.scale;
+//     let changed = false;
+//     for (let i = strokes.length - 1; i >= 0; i--) {
+//         if (strokeHitsPoint(strokes[i], worldPos, R)) {
+//             if (!changed) pushHistory();
+//             strokes.splice(i, 1);
+//             changed = true;
+//         }
+//     }
+//     if (changed) redraw();
+// }
 
 const pointers = new Map();
 let gesture = null;
@@ -278,16 +305,23 @@ canvas.addEventListener('pointerdown', (e) => {
     const world = screenToWorld(e.clientX, e.clientY);
 
     if (isErasing) {
-        eraseAt(world);
+        pushHistory()
+        currentStroke = {
+            type: 'eraser',
+            points: [world],
+            size: current_size
+        };
+        redraw();
         return;
     }
 
     if (currentShape === 'free') {
-        currentStroke = { type: 'free', color: currentColor, points: [world] };
+        currentStroke = { type: 'free', color: currentColor, points: [world] , size: current_size};
     } else {
         currentStroke = {
             type: currentShape,
             color: currentColor,
+            size: current_size,
             x1: world.x, y1: world.y,
             x2: world.x, y2: world.y,
         };
@@ -311,15 +345,10 @@ canvas.addEventListener('pointermove', (e) => {
         return;
     }
 
-    if (!currentStroke) {
-        if (isErasing && e.buttons) {
-            eraseAt(screenToWorld(e.clientX, e.clientY));
-        }
-        return;
-    }
+    if (!currentStroke) { return; }
 
     const world = screenToWorld(e.clientX, e.clientY);
-    if (currentStroke.type === 'free') {
+    if (currentStroke.type === 'free' || currentStroke.type === 'eraser') {
         currentStroke.points.push(world);
     } else {
         currentStroke.x2 = world.x;

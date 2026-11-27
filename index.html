@@ -14,7 +14,12 @@
         <button class="color-btn" data-color="#e53935" style="--c:#e53935" aria-label="Красный"></button>
         <button class="color-btn" data-color="#1e88e5" style="--c:#1e88e5" aria-label="Синий"></button>
         <button class="color-btn" data-color="#43a047" style="--c:#43a047" aria-label="Зелёный"></button>
-        <button class="color-btn" data-color="#fb8c00" style="--c:#fb8c00" aria-label="Оранжевый"></button>
+        <button class="color-btn" data-color="#ff9100" style="--c:#ff9100" aria-label="Оранжевый"></button>
+        <button class="color-btn" data-color="#fff200" style="--c:#fff200" aria-label="Жёлтый"></button>
+        <button class="color-btn" data-color="#00ff26" style="--c:#00ff26" aria-label="Салатовый"></button>
+        <button class="color-btn" data-color="#00ffe1" style="--c:#00ffe1" aria-label="Голубой"></button>
+        <button class="color-btn" data-color="#ff00ff" style="--c:#ff00ff" aria-label="Пурпурный"></button>
+        <button class="color-btn" data-color="#ffffff" style="--c:#ffffff" aria-label="Белый"></button>
     </div>
 
     <div class="group shapes">
@@ -29,11 +34,16 @@
     </div>
 
     <div class="group actions">
-        <button id="eraserBtn" title="Ластик">🧽</button>
+        <button id="eraserBtn" title="Ластик"><img src="images/eraser.png" width="35"></button>
         <button id="undoBtn" title="Отменить">↶</button>
         <button id="redoBtn" title="Вернуть">↷</button>
         <button id="clearBtn" title="Очистить доску">🗑</button>
         <button id="resetViewBtn" title="Сбросить вид">⌖</button>
+        <button id="selectBtn" title="Выделение" disabled><img src="images/select_close.png" width="35"></button>
+    </div>
+
+    <div class="group size">
+        <input type="range" min="0" max="20" step="2" value="20" id="sizeRange">
     </div>
 </div>
 
