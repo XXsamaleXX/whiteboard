@@ -1,7 +1,12 @@
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
-const size_range = document.getElementById('sizeRange');
-let current_size = Number(size_range.value);
+const sizeRange = document.getElementById('sizeRange');
+const toogleTheme = document.getElementById('toogleTheme');
+const toogleGrid = document.getElementById('toogleGrid');
+
+let currentSize = Number(sizeRange.value);
+let backgroundColor = '#ffffff'
+let showGrid = true;
 
 let currentColor = '#000000';
 let currentShape = 'free';
@@ -15,14 +20,57 @@ const MIN_SCALE = 0.2;
 const MAX_SCALE = 8;
 
 const GRID_SIZE = 32;
-const GRID_COLOR = '#e5e5e5';
+let GRID_COLOR = '#e5e5e5';
 
 const undoStack = [];
 const redoStack = [];
 const MAX_HISTORY = 100;
 
-size_range.addEventListener('input', (e) => {
-    current_size = Number(e.target.value);
+sizeRange.addEventListener('input', (e) => {
+    currentSize = Number(e.target.value);
+})
+
+toogleTheme.addEventListener('click', () => {
+    if (backgroundColor === '#ffffff') {
+        canvas.style.backgroundColor = '#000000';
+        backgroundColor = '#000000';
+        document.querySelector('.toolbar').style.background = '#1f1e1e';
+
+        if (!showGrid) {
+            GRID_COLOR = backgroundColor;
+        }
+        else {
+            GRID_COLOR = '#575757';
+        }
+        redraw();
+    } else {
+        canvas.style.backgroundColor = '#ffffff';
+        backgroundColor = '#ffffff';
+        document.querySelector('.toolbar').style.background = '#f5f5f5';
+        if (!showGrid) {
+            GRID_COLOR = backgroundColor;
+        }
+        else {
+            GRID_COLOR = '#e5e5e5';
+        }
+        redraw();
+    }
+})
+
+toogleGrid.addEventListener('click', () => {
+    if (showGrid) {
+        showGrid = false;
+        GRID_COLOR = backgroundColor;
+        redraw();
+    } else {
+        showGrid = true;
+        if (backgroundColor === '#000000') {
+            GRID_COLOR = '#807d7d';
+        } else {
+            GRID_COLOR = '#e5e5e5';
+        }
+        redraw();
+    }
 })
 
 function cloneStrokes(arr) {
@@ -257,7 +305,7 @@ function dist(a, b) {
 // }
 
 // function eraseAt(worldPos) {
-//     const R = current_size / view.scale;
+//     const R = currentSize / view.scale;
 //     let changed = false;
 //     for (let i = strokes.length - 1; i >= 0; i--) {
 //         if (strokeHitsPoint(strokes[i], worldPos, R)) {
@@ -309,19 +357,19 @@ canvas.addEventListener('pointerdown', (e) => {
         currentStroke = {
             type: 'eraser',
             points: [world],
-            size: current_size
+            size: currentSize
         };
         redraw();
         return;
     }
 
     if (currentShape === 'free') {
-        currentStroke = { type: 'free', color: currentColor, points: [world] , size: current_size};
+        currentStroke = { type: 'free', color: currentColor, points: [world] , size: currentSize};
     } else {
         currentStroke = {
             type: currentShape,
             color: currentColor,
-            size: current_size,
+            size: currentSize,
             x1: world.x, y1: world.y,
             x2: world.x, y2: world.y,
         };
