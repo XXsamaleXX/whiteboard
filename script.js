@@ -28,7 +28,7 @@ const undoStack = [];
 const redoStack = [];
 const MAX_HISTORY = 100;
 
-colorInp.addEventListener('change', (e) => {
+colorInp.addEventListener('input', (e) => {
     colorDif.dataset.color = colorInp.value;
     currentColor = colorInp.value;
 })
