@@ -3,6 +3,8 @@ const ctx = canvas.getContext('2d');
 const sizeRange = document.getElementById('sizeRange');
 const toogleTheme = document.getElementById('toogleTheme');
 const toogleGrid = document.getElementById('toogleGrid');
+const colorDif = document.getElementById('colorDif');
+const colorInp = document.getElementById('colorInp');
 
 let currentSize = Number(sizeRange.value);
 let backgroundColor = '#ffffff'
@@ -25,6 +27,11 @@ let GRID_COLOR = '#e5e5e5';
 const undoStack = [];
 const redoStack = [];
 const MAX_HISTORY = 100;
+
+colorInp.addEventListener('change', (e) => {
+    colorDif.dataset.color = colorInp.value;
+    currentColor = colorInp.value;
+})
 
 sizeRange.addEventListener('input', (e) => {
     currentSize = Number(e.target.value);
@@ -210,7 +217,17 @@ function drawStroke(s) {
         ctx.moveTo(s.x1, s.y1);
         ctx.lineTo(s.x2, s.y2);
         ctx.stroke();
-    } else if (s.type === 'circle') {
+    }
+    else if (s.type === 'dotted_line') {
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+        ctx.setLineDash([s.size * 4, s.size * 3]);
+
+        ctx.stroke();
+        // ctx.setLineDash([]);
+    }
+    else if (s.type === 'circle') {
         const cx = (s.x1 + s.x2) / 2;
         const cy = (s.y1 + s.y2) / 2;
         const rx = Math.abs(s.x2 - s.x1) / 2;

@@ -19,12 +19,16 @@
         <button class="color-btn" data-color="#00ff26" style="--c:#00ff26" aria-label="Салатовый"></button>
         <button class="color-btn" data-color="#00ffe1" style="--c:#00ffe1" aria-label="Голубой"></button>
         <button class="color-btn" data-color="#ff00ff" style="--c:#ff00ff" aria-label="Пурпурный"></button>
-        <button class="color-btn" data-color="#ffffff" style="--c:#ffffff" aria-label="Белый"></button>
+        <div id="colorDif" class="color-btn" data-color="" aria-label="Палитра" style="position:relative;width:40px;height:40px;border-radius:50%;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);overflow:hidden;">
+            <input id="colorInp" type="color" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none;padding:0;">
+        </div>
+<!--        <button class="color-btn" data-color="#ffffff" style="" aria-label="Белый"><img src="images/color.png" width="25"></button>-->
     </div>
 
     <div class="group shapes">
         <button class="shape-btn active" data-shape="free" title="Кисть">✎</button>
         <button class="shape-btn" data-shape="line" title="Прямая">/</button>
+        <button class="shape-btn" data-shape="dotted_line" title="Пунктир"><img src="images/dotted_line.png" width="25"></button>
         <button class="shape-btn" data-shape="circle" title="Окружность">◯</button>
         <button class="shape-btn" data-shape="square" title="Квадрат">□</button>
         <button class="shape-btn" data-shape="rect" title="Прямоугольник">▭</button>
@@ -39,7 +43,7 @@
         <button id="redoBtn" title="Вернуть">↷</button>
         <button id="clearBtn" title="Очистить доску">🗑</button>
         <button id="resetViewBtn" title="Сбросить вид">⌖</button>
-        <button id="selectBtn" title="Выделение" disabled><img src="images/select_close.png" width="35"></button>
+        <button id="selectBtn" title="Выделение"><img src="images/select.png" width="35"></button>
     </div>
 
     <div class="group size">
