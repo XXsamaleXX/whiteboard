@@ -5,6 +5,7 @@ const toogleTheme = document.getElementById('toogleTheme');
 const toogleGrid = document.getElementById('toogleGrid');
 const colorDif = document.getElementById('colorDif');
 const colorInp = document.getElementById('colorInp');
+const deleteSelected = document.getElementById('deleteSelected');
 
 let currentSize = Number(sizeRange.value);
 let backgroundColor = '#ffffff'
@@ -835,6 +836,7 @@ document.querySelectorAll('.color-btn').forEach(btn => {
         currentColor = btn.dataset.color;
         isErasing = false;
         isSelecting = false;
+        deleteSelected.disabled = true;
         eraserBtn.classList.remove('active');
         if (selectBtn) selectBtn.classList.remove('active');
         selectedStrokes = [];
@@ -849,6 +851,7 @@ document.querySelectorAll('.shape-btn').forEach(btn => {
         currentShape = btn.dataset.shape;
         isErasing = false;
         isSelecting = false;
+        deleteSelected.disabled = true;
         eraserBtn.classList.remove('active');
         if (selectBtn) selectBtn.classList.remove('active');
         selectedStrokes = [];
@@ -863,6 +866,7 @@ eraserBtn.addEventListener('click', () => {
     eraserBtn.classList.toggle('active', isErasing);
     if (isErasing) {
         isSelecting = false;
+        deleteSelected.disabled = true;
         if (selectBtn) selectBtn.classList.remove('active');
         selectedStrokes = [];
         redraw();
@@ -877,8 +881,10 @@ if (selectBtn) {
             isErasing = false;
             eraserBtn.classList.remove('active');
             document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+            deleteSelected.disabled = false;
         } else {
             selectedStrokes = [];
+            deleteSelected.disabled = true;
         }
         redraw();
     });
@@ -893,12 +899,30 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     redraw();
 });
 
+
 document.getElementById('resetViewBtn').addEventListener('click', () => {
     view.scale = 1;
     view.offsetX = 0;
     view.offsetY = 0;
     redraw();
 });
+
+deleteSelected.addEventListener('click', () =>{
+    if (selectedStrokes.length === 0) return;
+    const isRemove = new Set(selectedStrokes);
+
+    pushHistory();
+    for(let i = selectedStrokes.length; i >= 0; i--) {
+        if (isRemove.has(strokes[i])) {
+          strokes.splice(i, 1);
+        }
+    }
+  
+    selectedStrokes = [];
+    isSelecting = false;
+    redraw();
+});
+
 
 document.getElementById('undoBtn').addEventListener('click', undo);
 document.getElementById('redoBtn').addEventListener('click', redo);
